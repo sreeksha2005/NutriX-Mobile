@@ -1,38 +1,50 @@
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import { useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, } from "react-native";
 import { router } from "expo-router";
 
 export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleLogin = () => {
+
+    if (!email || !password) {
+      Alert.alert("Error", "Please enter email and password");
+      return;
+    }
+
+    router.replace("/(tabs)");
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.logo}>🥗</Text>
 
       <Text style={styles.title}>NutriX</Text>
 
-      <TextInput
+       <TextInput
         placeholder="Email"
-        placeholderTextColor="#777"
         style={styles.input}
+        value={email}
+        onChangeText={setEmail}
       />
+
 
       <TextInput
         placeholder="Password"
-        placeholderTextColor="#777"
         secureTextEntry
         style={styles.input}
+        value={password}
+        onChangeText={setPassword}
       />
 
-      <TouchableOpacity
+       <TouchableOpacity
         style={styles.button}
-        onPress={() => router.replace("/(tabs)")}
+        onPress={handleLogin}
       >
         <Text style={styles.buttonText}>Login</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => router.push("/register")}>
-        <Text style={styles.link}>
-          Don't have an account? Sign Up
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }

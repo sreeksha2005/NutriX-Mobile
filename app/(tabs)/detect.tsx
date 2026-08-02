@@ -1,44 +1,84 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Alert,
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 
 export default function Detect() {
+  const [image, setImage] = useState<string | null>(null);
+
+  const pickImage = async () => {
+    const permission =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert(
+        "Permission Required",
+        "Please allow gallery access."
+      );
+      return;
+    }
+
+    const result =
+      await ImagePicker.launchImageLibraryAsync({
+        mediaTypes:
+          ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        quality: 1,
+      });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.title}>Food Detection</Text>
-
-      <Text style={styles.subtitle}>
-        Upload a food image and let NutriX analyze its nutrition.
+      <Text style={styles.title}>
+        Food Detection
       </Text>
 
-      {/* Upload Card */}
+      <Text style={styles.subtitle}>
+        Upload a food image and let NutriX
+        analyze its nutrition.
+      </Text>
 
       <TouchableOpacity
-  style={styles.uploadBox}
-  onPress={() => router.push("/result")}
->
-  <Text style={styles.uploadIcon}>📸</Text>
+        style={styles.uploadBox}
+        onPress={pickImage}
+      >
+        {image ? (
+          <Image
+            source={{ uri: image }}
+            style={styles.previewImage}
+          />
+        ) : (
+          <>
+            <Text style={styles.uploadIcon}>
+              📸
+            </Text>
 
-  <Text style={styles.uploadTitle}>
-    Scan Your Meal
-  </Text>
+            <Text style={styles.uploadTitle}>
+              Upload Food Image
+            </Text>
 
-  <Text style={styles.uploadSub}>
-    Take a photo and let AI analyze calories,
-    protein, carbs and fat instantly.
-  </Text>
-
-  <View style={styles.scanButton}>
-    <Text style={styles.scanButtonText}>
-      Start Scan
-    </Text>
-  </View>
-</TouchableOpacity>
-
-      {/* Supported Foods */}
+            <Text style={styles.uploadSub}>
+              Select an image from gallery
+            </Text>
+          </>
+        )}
+      </TouchableOpacity>
 
       <Text style={styles.sectionTitle}>
-  What Can NutriX Detect?
-</Text>
+        What Can NutriX Detect?
+      </Text>
 
       <View style={styles.foodRow}>
         <View style={styles.foodCard}>
@@ -55,30 +95,36 @@ export default function Detect() {
       <View style={styles.foodRow}>
         <View style={styles.foodCard}>
           <Text style={styles.foodEmoji}>🍛</Text>
-          <Text style={styles.foodText}>Indian Meals</Text>
+          <Text style={styles.foodText}>
+            Indian Meals
+          </Text>
         </View>
 
         <View style={styles.foodCard}>
           <Text style={styles.foodEmoji}>🍔</Text>
-          <Text style={styles.foodText}>Fast Food</Text>
+          <Text style={styles.foodText}>
+            Fast Food
+          </Text>
         </View>
       </View>
 
       <View style={styles.infoCard}>
-  <Text style={styles.infoTitle}>
-    🤖 AI Analysis
-  </Text>
+        <Text style={styles.infoTitle}>
+          🤖 AI Analysis
+        </Text>
 
-  <Text style={styles.infoText}>
-    NutriX can estimate calories, protein,
-    carbohydrates and fat from food images.
-  </Text>
-</View>
-
-      {/* Analyze Button */}
+        <Text style={styles.infoText}>
+          NutriX estimates calories,
+          carbohydrates, protein and fat.
+        </Text>
+      </View>
 
       <TouchableOpacity
-        style={styles.analyzeButton}
+        style={[
+          styles.analyzeButton,
+          !image && { opacity: 0.5 },
+        ]}
+        disabled={!image}
         onPress={() => router.push("/result")}
       >
         <Text style={styles.analyzeText}>
@@ -115,13 +161,21 @@ const styles = StyleSheet.create({
   uploadBox: {
     backgroundColor: "#EEF5EB",
     borderRadius: 28,
-    paddingVertical: 40,
+    padding: 20,
     alignItems: "center",
+    justifyContent: "center",
+    minHeight: 250,
+  },
+
+  previewImage: {
+    width: "100%",
+    height: 220,
+    borderRadius: 20,
   },
 
   uploadIcon: {
-  fontSize: 50,
-},
+    fontSize: 60,
+  },
 
   uploadTitle: {
     fontSize: 20,
@@ -134,19 +188,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     color: "#7A8A7D",
   },
-
-  scanButton:{
-  marginTop:20,
-  backgroundColor:"#5F7D61",
-  paddingVertical:12,
-  paddingHorizontal:24,
-  borderRadius:20
-},
-
-scanButtonText:{
-  color:"#fff",
-  fontWeight:"700"
-},
 
   sectionTitle: {
     marginTop: 30,
@@ -181,24 +222,24 @@ scanButtonText:{
     color: "#2F3E34",
   },
 
-  infoCard:{
-  backgroundColor:"#F7FAF6",
-  padding:18,
-  borderRadius:20,
-  marginTop:20
-},
+  infoCard: {
+    backgroundColor: "#F7FAF6",
+    padding: 18,
+    borderRadius: 20,
+    marginTop: 20,
+  },
 
-infoTitle:{
-  fontSize:18,
-  fontWeight:"700",
-  color:"#2F3E34",
-  marginBottom:8
-},
+  infoTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#2F3E34",
+    marginBottom: 8,
+  },
 
-infoText:{
-  color:"#66736A",
-  lineHeight:22
-},
+  infoText: {
+    color: "#66736A",
+    lineHeight: 22,
+  },
 
   analyzeButton: {
     backgroundColor: "#A8C3A0",
@@ -213,5 +254,4 @@ infoText:{
     fontWeight: "700",
     fontSize: 16,
   },
-
 });
