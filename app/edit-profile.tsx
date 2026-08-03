@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
+import { router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   View,
   Text,
@@ -6,111 +8,153 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from "react-native";
-import { router } from "expo-router";
 
 export default function EditProfile() {
-  const [name, setName] = useState("xyz");
-  const [age, setAge] = useState("22");
-  const [gender, setGender] = useState("Female");
-  const [height, setHeight] = useState("165");
-  const [weight, setWeight] = useState("55");
+
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [gender, setGender] = useState("");
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
+  useEffect(() => {
+  loadProfile();
+}, []);
+
+const loadProfile = async () => {
+  try {
+    const data = await AsyncStorage.getItem(
+      "userProfile"
+    );
+
+    if (data) {
+      const profile = JSON.parse(data);
+
+      setName(profile.name || "");
+      setAge(profile.age || "");
+      setGender(profile.gender || "");
+      setHeight(profile.height || "");
+      setWeight(profile.weight || "");
+    }
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+  const saveProfile = async () => {
+  try {
+    const profileData = {
+      name,
+      age,
+      gender,
+      height,
+      weight,
+    };
+
+    await AsyncStorage.setItem(
+      "userProfile",
+      JSON.stringify(profileData)
+    );
+
+    Alert.alert(
+  "Success",
+  "Profile Saved Successfully!"
+);
+router.back();
+  } catch (error) {
+    console.log(error);
+  }
+};
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.title}>Edit Profile</Text>
+      <Text style={styles.title}>
+        Edit Profile
+      </Text>
 
-      <Text style={styles.label}>Name</Text>
       <TextInput
-        style={styles.input}
-        value={name}
-        onChangeText={setName}
-      />
+  placeholder="Name"
+  value={name}
+  onChangeText={setName}
+  style={styles.input}
+/>
 
-      <Text style={styles.label}>Age</Text>
-      <TextInput
-        style={styles.input}
-        value={age}
-        onChangeText={setAge}
-      />
+<TextInput
+  placeholder="Age"
+  value={age}
+  onChangeText={setAge}
+  style={styles.input}
+/>
 
-      <Text style={styles.label}>Gender</Text>
-      <TextInput
-        style={styles.input}
-        value={gender}
-        onChangeText={setGender}
-      />
+<TextInput
+  placeholder="Gender"
+  value={gender}
+  onChangeText={setGender}
+  style={styles.input}
+/>
 
-      <Text style={styles.label}>Height (cm)</Text>
-      <TextInput
-        style={styles.input}
-        value={height}
-        onChangeText={setHeight}
-      />
+<TextInput
+  placeholder="Height (cm)"
+  value={height}
+  onChangeText={setHeight}
+  style={styles.input}
+/>
 
-      <Text style={styles.label}>Weight (kg)</Text>
-      <TextInput
-        style={styles.input}
-        value={weight}
-        onChangeText={setWeight}
-      />
+<TextInput
+  placeholder="Weight (kg)"
+  value={weight}
+  onChangeText={setWeight}
+  style={styles.input}
+/>
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => router.back()}
+        onPress={saveProfile}
       >
         <Text style={styles.buttonText}>
-          Save Changes
+          Save Profile
         </Text>
       </TouchableOpacity>
 
-      <View style={{ height: 40 }} />
+      <View style={{ height: 30 }} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FAF8F4",
-    padding: 20,
+  container:{
+    flex:1,
+    backgroundColor:"#FAF8F4",
+    padding:20,
   },
 
-  title: {
-    fontSize: 30,
-    fontWeight: "700",
-    color: "#2F3E34",
-    marginTop: 55,
-    marginBottom: 25,
+  title:{
+    fontSize:30,
+    fontWeight:"700",
+    color:"#2F3E34",
+    marginTop:55,
+    marginBottom:25,
   },
 
-  label: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#2F3E34",
-    marginBottom: 8,
+  input:{
+    backgroundColor:"#fff",
+    padding:15,
+    borderRadius:15,
+    marginBottom:15,
   },
 
-  input: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 15,
-    padding: 15,
-    marginBottom: 18,
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
+  button:{
+    backgroundColor:"#4E6A53",
+    padding:16,
+    borderRadius:18,
+    alignItems:"center",
+    marginTop:10,
   },
 
-  button: {
-    backgroundColor: "#4E6A53",
-    padding: 18,
-    borderRadius: 18,
-    alignItems: "center",
-    marginTop: 10,
-  },
-
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "700",
+  buttonText:{
+    color:"#fff",
+    fontWeight:"700",
+    fontSize:16,
   },
 });
