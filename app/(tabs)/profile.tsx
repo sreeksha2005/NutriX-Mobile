@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState, useCallback } from "react"; 
+import { Image } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   View,
@@ -11,17 +13,20 @@ import { router } from "expo-router";
 
 
 export default function Profile() {
-  const [profile, setProfile] = useState({
+ const [profile, setProfile] = useState({
   name: "",
   age: "",
   gender: "",
   height: "",
   weight: "",
+  profileImage: "",
 });
 
-useEffect(() => {
-  loadProfile();
-}, []);
+useFocusEffect(
+  useCallback(() => {
+    loadProfile();
+  }, [])
+);
 
 const loadProfile = async () => {
   try {
@@ -40,12 +45,18 @@ const loadProfile = async () => {
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-  {profile.name
-    ? profile.name.charAt(0).toUpperCase()
-    : "S"}
-</Text>
-        </View>
+  {profile.profileImage ? (
+    <Image
+      source={{ uri: profile.profileImage }}
+      style={styles.avatarImage}
+    />
+  ) : (
+    <Image
+      source={require("../../assets/images/default-avatar.png")}
+      style={styles.avatarImage}
+    />
+  )}
+</View>
 
         <Text style={styles.name}>
   {profile.name || "User Profile"}
@@ -79,31 +90,40 @@ const loadProfile = async () => {
         <Text style={styles.statValue}>Normal</Text>
       </View>
 
-      <View
-  style={[
-    styles.fullCard,
-    {
-      backgroundColor: "#FFFFFF",
-      alignItems: "flex-start",
-    },
-  ]}
->
-  <Text
-    style={{
-      fontSize: 18,
-      fontWeight: "700",
-      color: "#2F3E34",
-      marginBottom: 12,
-    }}
-  >
-    Personal Details
+     <View style={styles.detailsContainer}>
+
+  <Text style={styles.detailsHeading}>
+    Personal Information
   </Text>
 
-  <Text>Name: {profile.name || "--"}</Text>
-  <Text>Age: {profile.age || "--"}</Text>
-  <Text>Gender: {profile.gender || "--"}</Text>
-  <Text>Height: {profile.height || "--"} cm</Text>
-  <Text>Weight: {profile.weight || "--"} kg</Text>
+  <View style={styles.detailCard}>
+    <Text style={styles.detailLabel}>👤 Name</Text>
+    <Text style={styles.detailValue}>
+      {profile.name || "--"}
+    </Text>
+  </View>
+
+  <View style={styles.detailCard}>
+    <Text style={styles.detailLabel}>🎂 Age</Text>
+    <Text style={styles.detailValue}>
+      {profile.age || "--"} Years
+    </Text>
+  </View>
+
+  <View style={styles.detailCard}>
+    <Text style={styles.detailLabel}>🚻 Gender</Text>
+    <Text style={styles.detailValue}>
+      {profile.gender || "--"}
+    </Text>
+  </View>
+
+  <View style={styles.detailCard}>
+    <Text style={styles.detailLabel}>📏 Height</Text>
+    <Text style={styles.detailValue}>
+      {profile.height || "--"} cm
+    </Text>
+  </View>
+
 </View>
 
       <TouchableOpacity
@@ -146,6 +166,12 @@ const styles = StyleSheet.create({
     color:"#fff",
   },
 
+  avatarImage:{
+  width:90,
+  height:90,
+  borderRadius:45,
+},
+
   name:{
     fontSize:28,
     fontWeight:"700",
@@ -170,6 +196,41 @@ const styles = StyleSheet.create({
     padding:20,
     alignItems:"center",
   },
+
+  detailsContainer:{
+  marginBottom:20,
+},
+
+detailsHeading:{
+  fontSize:22,
+  fontWeight:"700",
+  color:"#2F3E34",
+  marginBottom:15,
+},
+
+detailCard:{
+  backgroundColor:"#FFFFFF",
+  padding:18,
+  borderRadius:20,
+  marginBottom:12,
+
+  shadowColor:"#000",
+  shadowOpacity:0.05,
+  shadowRadius:10,
+  elevation:3,
+},
+
+detailLabel:{
+  color:"#7A8A7D",
+  fontSize:14,
+},
+
+detailValue:{
+  marginTop:6,
+  fontSize:18,
+  fontWeight:"700",
+  color:"#2F3E34",
+},
 
   fullCard:{
     borderRadius:25,
